@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Card – Sifat Allah 🧠✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+    --primary: #10B981; /* Hijau Emerald */
+    --primary-dark: #047857;
+    --accent: #F59E0B; /* Emas */
+    --bg-color: #ECFDF5;
+    --card-bg: #ffffff;
+    --text-main: #064E3B;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: 'Quicksand', sans-serif;
+    background-color: var(--bg-color);
+    /* Pattern Latar Belakang Halus */
+    background-image: radial-gradient(#10b98125 1px, transparent 1px);
+    background-size: 20px 20px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.app {
+    width: 100%;
+    max-width: 450px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 30px;
+    box-shadow: 0 10px 40px rgba(16, 185, 129, 0.15);
+    padding: 30px 25px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Header Styles */
+h1 {
+    text-align: center;
+    color: var(--primary-dark);
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.8rem;
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #6B7280;
+    font-size: 0.95rem;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #D1FAE5;
+    padding: 10px 20px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    color: var(--primary-dark);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+/* Progress Bar untuk Preview */
+.progress-container {
+    width: 100%;
+    height: 6px;
+    background: #E5E7EB;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    display: none; /* Hidden by default */
+}
+
+.progress-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transition: width 1s linear;
+}
+
+/* Tombol Sound */
+.sound-btn {
+    background: white;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    padding: 6px 15px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: block;
+    margin: 0 auto 15px auto;
+}
+.sound-btn:hover { background: var(--accent); color: white; }
+.sound-btn:active { transform: scale(0.95); }
+
+/* Grid Game */
+.game {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+/* Card Styles */
+.card {
+    aspect-ratio: 3/4; /* Rasio kartu lebih standar */
+    perspective: 1000px;
+    cursor: pointer;
+}
+
+.card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border-radius: 16px;
+}
+
+.card.flipped .card-inner {
+    transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backface-visibility: hidden;
+    text-align: center;
+    padding: 8px;
+    border: 2px solid transparent;
+}
+
+/* Tampilan Depan (Tertutup) */
+.card-front {
+    background: linear-gradient(135deg, var(--primary), #34D399);
+    color: white;
+    font-size: 2.5rem;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+}
+
+/* Pola hiasan di belakang kartu */
+.card-front::after {
+    content: "★";
+    font-size: 1.5rem;
+    opacity: 0.3;
+}
+
+/* Tampilan Belakang (Terbuka) */
+.card-back {
+    background: white;
+    border-color: var(--primary);
+    transform: rotateY(180deg);
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.9rem;
+    line-height: 1.3;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Win Overlay */
+.win-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    border-radius: 30px;
+    animation: fadeIn 0.5s;
+}
+
+.win-overlay h2 {
+    color: var(--accent);
+    font-family: 'Fredoka', sans-serif;
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.win-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+    transition: transform 0.2s;
+    margin-top: 20px;
+}
+.win-btn:hover { transform: scale(1.05); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Responsif untuk HP kecil */
+@media (max-width: 360px) {
+    .card-back { font-size: 0.8rem; }
+    .game { gap: 8px; }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="sound-flip" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+<audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
+<audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2590/2590-preview.mp3"></audio>
+<audio id="sound-win" src="https://assets.mixkit.co/active_storage/sfx/2020/2020-preview.mp3"></audio>
+
+<div class="app">
+    <h1>Sifat Allah 🧠✨</h1>
+    <p class="subtitle" id="info">Hafalkan posisi kartu ini!</p>
+    
+    <button class="sound-btn" onclick="toggleSound()">🔊 Suara: ON</button>
+
+    <div class="progress-container" id="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div class="status-bar">
+        <div>🔄 Gerakan: <span id="moves">0</span></div>
+        <div>✅ Cocok: <span id="match">0</span></div>
+    </div>
+
+    <div class="game" id="game"></div>
+
+    <div class="win-overlay" id="win">
+        <h2>🎉 MasyaAllah!</h2>
+        <p style="color:#555; font-weight:600;">Kamu hebat sekali!</p>
+        <div style="margin-top:10px; font-size:0.9rem; color:#888;">
+            Total Gerakan: <span id="final-moves">0</span>
+        </div>
+        <button class="win-btn" onclick="startGame()">Main Lagi 🔄</button>
+    </div>
+</div>
+
+<script>
+const data = [
+  {id:1, text:"Wujud", type:"arab"},
+  {id:1, text:"Allah itu Ada", type:"arti"},
+  {id:2, text:"Qidam", type:"arab"},
+  {id:2, text:"Terdahulu", type:"arti"},
+  {id:3, text:"Baqa", type:"arab"},
+  {id:3, text:"Kekal", type:"arti"},
+  {id:4, text:"Wahdaniyah", type:"arab"},
+  {id:4, text:"Maha Esa", type:"arti"},
+  {id:5, text:"Ilmu", type:"arab"},
+  {id:5, text:"Mengetahui", type:"arti"},
+  {id:6, text:"Qudrat", type:"arab"},
+  {id:6, text:"Berkuasa", type:"arti"}
+];
+
+let first = null, second = null, lock = false;
+let moves = 0, match = 0;
+let soundOn = true;
+
+const game = document.getElementById("game");
+const movesEl = document.getElementById("moves");
+const matchEl = document.getElementById("match");
+const winEl = document.getElementById("win");
+const infoEl = document.getElementById("info");
+const progressBar = document.getElementById("progress-bar");
+const progressContainer = document.getElementById("progress-container");
+
+// Audio Elements
+const sFlip = document.getElementById("sound-flip");
+const sCorrect = document.getElementById("sound-correct");
+const sWrong = document.getElementById("sound-wrong");
+const sWin = document.getElementById("sound-win");
+
+function play(sound){
+    if(soundOn){
+        sound.currentTime = 0;
+        sound.play().catch(e => console.log("Audio play failed", e));
+    }
+}
+
+function toggleSound(){
+    soundOn = !soundOn;
+    event.target.innerText = soundOn ? "🔊 Suara: ON" : "🔇 Suara: OFF";
+    event.target.style.borderColor = soundOn ? "var(--accent)" : "#ccc";
+    event.target.style.color = soundOn ? "var(--accent)" : "#ccc";
+}
+
+function shuffle(arr){
+    return arr.sort(() => Math.random() - 0.5);
+}
+
+function startGame(){
+    game.innerHTML = "";
+    winEl.style.display = "none";
+    infoEl.innerText = "Hafalkan posisi kartu ini! 👀";
+    infoEl.style.color = "var(--primary-dark)";
+    
+    // Reset Stats
+    first = second = null;
+    lock = true; 
+    moves = 0;
+    match = 0;
+    movesEl.textContent = 0;
+    matchEl.textContent = 0;
+
+    const cards = [];
+
+    // Membuat Kartu
+    shuffle([...data]).forEach(item => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.dataset.id = item.id;
+
+        // Styling beda dikit untuk arti vs nama (opsional, biar variatif)
+        const textStyle = item.type === 'arab' ? 'font-size:1.1rem; color:var(--primary-dark);' : 'font-size:0.9rem; color:#555;';
+
+        card.innerHTML = `
+        <div class="card-inner">
+            <div class="card-front"></div>
+            <div class="card-back" style="${textStyle}">
+                ${item.text}
+            </div>
+        </div>`;
+
+        card.addEventListener("click", () => flip(card));
+        game.appendChild(card);
+        cards.push(card);
+    });
+
+    // --- LOGIKA PREVIEW & PROGRESS BAR ---
+    
+    // 1. Buka semua kartu
+    cards.forEach(card => card.classList.add("flipped"));
+    
+    // 2. Tampilkan progress bar
+    progressContainer.style.display = "block";
+    progressBar.style.width = "100%";
+    
+    // 3. Jalankan animasi mundur progress bar
+    setTimeout(() => {
+        progressBar.style.width = "0%";
+    }, 100);
+
+    // 4. Setelah 5 detik, tutup kartu & mulai game
+    setTimeout(() => {
+        cards.forEach(card => card.classList.remove("flipped"));
+        lock = false; 
+        infoEl.innerText = "Sekarang cocokkan kartunya! 🎮";
+        progressContainer.style.display = "none";
+    }, 5000);
+}
+
+function flip(card){
+    if(lock || card === first || card.classList.contains("flipped")) return;
+
+    play(sFlip);
+    card.classList.add("flipped");
+
+    if(!first){
+        first = card;
+        return;
+    }
+
+    second = card;
+    moves++;
+    movesEl.textContent = moves;
+
+    checkForMatch();
+}
+
+function checkForMatch() {
+    let isMatch = first.dataset.id === second.dataset.id;
+
+    if (isMatch) {
+        disableCards();
+    } else {
+        unflipCards();
+    }
+}
+
+function disableCards() {
+    play(sCorrect);
+    match++;
+    matchEl.textContent = match;
+    
+    // Efek visual kecil saat benar
+    first.querySelector('.card-back').style.background = "#D1FAE5"; 
+    second.querySelector('.card-back').style.background = "#D1FAE5"; 
+
+    first = second = null;
+
+    if(match === data.length / 2){
+        setTimeout(handleWin, 500);
+    }
+}
+
+function unflipCards() {
+    lock = true;
+    play(sWrong);
+    
+    // Efek getar kalau salah (opsional)
+    first.style.animation = "shake 0.5s";
+    second.style.animation = "shake 0.5s";
+
+    setTimeout(() => {
+        first.style.animation = "";
+        second.style.animation = "";
+        first.classList.remove("flipped");
+        second.classList.remove("flipped");
+        first = second = null;
+        lock = false;
+    }, 1000);
+}
+
+function handleWin() {
+    play(sWin);
+    winEl.style.display = "flex";
+    document.getElementById("final-moves").textContent = moves;
+    
+    // Efek Confetti
+    var duration = 3 * 1000;
+    var animationEnd = Date.now() + duration;
+    var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 99 };
+
+    function randomInRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    var interval = setInterval(function() {
+      var timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      var particleCount = 50 * (timeLeft / duration);
+      confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+      confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+    }, 250);
+}
+
+// Style tambahan untuk animasi getar
+const styleSheet = document.createElement("style");
+styleSheet.innerText = `
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-5px); }
+  100% { transform: translateX(0); }
+}`;
+document.head.appendChild(styleSheet);
+
+startGame();
+</script>
+
+</body>
+</html>
